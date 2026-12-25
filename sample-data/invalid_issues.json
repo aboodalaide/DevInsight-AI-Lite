@@ -1,0 +1,19 @@
+[
+    {
+        "id": 2001,
+        "priority": "High",
+        "status": "Open"
+    },
+    {
+        "id": 2002,
+        "title": "Invalid priority example",
+        "priority": "Urgent",
+        "status": "Open"
+    },
+    {
+        "id": 2003,
+        "title": "   ",
+        "priority": "Low",
+        "status": "Closed"
+    }
+]

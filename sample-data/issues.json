@@ -1,0 +1,32 @@
+[
+    {
+        "id": 1001,
+        "title": "Login page returns an error",
+        "priority": "High",
+        "status": "Open"
+    },
+    {
+        "id": 1002,
+        "title": "Dashboard loads slowly",
+        "priority": "Medium",
+        "status": "In Progress"
+    },
+    {
+        "id": 1003,
+        "title": "Database connection fails",
+        "priority": "Critical",
+        "status": "Open"
+    },
+    {
+        "id": 1004,
+        "title": "Incorrect button color",
+        "priority": "Low",
+        "status": "Closed"
+    },
+    {
+        "id": 1005,
+        "title": "Password reset email not sent",
+        "priority": "High",
+        "status": "Resolved"
+    }
+]

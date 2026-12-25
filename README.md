@@ -1,0 +1,134 @@
+# DevInsight AI Lite — Week 01
+## Python Issue-Processing Utility
+
+A small command-line Python utility that reads fictional software issue records from JSON, validates them, searches and sorts issues, and displays a summary.
+
+## Features
+
+- Load issue records from a JSON file.
+- Validate required fields, IDs, titles, priorities, and statuses.
+- Reject duplicate issue IDs.
+- Search by issue ID or title keyword.
+- Sort by priority, ID, title, or status.
+- Display counts by priority and status.
+- Add issues and save the updated records to JSON.
+- Handle invalid input and file errors.
+- Unit tests using Python's built-in `unittest` framework.
+
+## Requirements
+
+- Python 3.10 or newer.
+- No third-party packages are required.
+
+## Project structure
+
+```text
+DevInsight-AI-Lite/
+├── src/
+│   ├── main.py
+│   ├── issue.py
+│   ├── validator.py
+│   ├── processor.py
+│   └── storage.py
+├── sample-data/
+│   ├── issues.json
+│   └── invalid_issues.json
+├── tests/
+│   └── test_processor.py
+├── docs/
+│   └── SAMPLE_OUTPUT.md
+├── requirements.txt
+└── README.md
+```
+
+## Setup
+
+Open a terminal in the project folder.
+
+### 1. Create a virtual environment
+
+Windows:
+
+```powershell
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+Linux / macOS:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 2. Install dependencies
+
+There are no external dependencies. The `requirements.txt` file is intentionally empty.
+
+## Run
+
+From the project root:
+
+```bash
+python src/main.py
+```
+
+The application loads `sample-data/issues.json` automatically and displays an interactive menu.
+
+## Run tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## Issue data rules
+
+Every issue must contain:
+
+| Field | Rule |
+|---|---|
+| `id` | Unique positive integer |
+| `title` | Non-empty string |
+| `priority` | `Low`, `Medium`, `High`, or `Critical` |
+| `status` | `Open`, `In Progress`, `Resolved`, or `Closed` |
+
+The supplied records are fictional and are only for demonstration.
+
+## Data structures used
+
+- **List:** keeps the issue records in display order.
+- **Dictionary:** indexes issues by ID for fast lookup.
+- **Set:** tracks IDs and detects duplicates.
+- **Class:** `Issue` represents one issue; `IssueProcessor` handles processing operations.
+
+## Exception handling
+
+The utility handles invalid menu input, invalid issue records, duplicate IDs, missing files, and malformed JSON. Validation failures are reported with readable messages instead of terminating the application unexpectedly.
+
+## Big-O complexity
+
+**Title search: O(n)**
+
+The `search_by_title()` operation checks each issue title once. If there are `n` issues, the number of comparisons grows linearly with the number of records. Therefore, its time complexity is **O(n)**. It uses **O(k)** additional space for the result list, where `k` is the number of matching issues.
+
+For comparison, ID lookup through the dictionary index (`search_by_id()`) is **O(1) average time**.
+
+## Sample input/output and boundary cases
+
+See [`docs/SAMPLE_OUTPUT.md`](docs/SAMPLE_OUTPUT.md). The examples cover normal records, an empty list, a missing title, a repeated ID, and an invalid priority.
+
+## GitHub submission checklist
+
+Before submitting:
+
+1. Add the student name(s) and GitHub username(s) below.
+2. Commit and push the project files.
+3. Add the instructor account `GhostReaperXX` under repository **Settings → Collaborators**.
+4. Share the repository URL and the commit or release identifying Week 01.
+5. Do not upload `.venv`, credentials, private data, or local editor settings.
+
+### Student information
+
+- Student name(s): `[Add student name(s)]`
+- GitHub username(s): `[Add GitHub username(s)]`
+- Week: `01 — Python Foundations`
