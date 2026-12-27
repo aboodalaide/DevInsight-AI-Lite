@@ -66,7 +66,7 @@ uvicorn devinsight_api.main:app --app-dir src --reload
 
 Use the same secret in the deployment platform's environment settings. Do not commit the secret, passwords, tokens, database URLs or local database files. If `JWT_SECRET_KEY` is not set, a process-local random secret is generated; tokens will become invalid after an application restart.
 
-Open `http://127.0.0.1:8000/login` to sign in or `/register` to create a Reporter account. Browser requests send the bearer token in the Authorization header. The current lightweight browser client stores the token in sessionStorage; this is not a substitute for a hardened production session design and requires strong XSS protections and HTTPS.
+Open `http://127.0.0.1:8000/login` to sign in or `/register` to create a Reporter account. Browser requests send the bearer token in the Authorization header. The current lightweight browser client stores the token in sessionStorage; this is not a substitute for a hardened production session design and requires strong XSS protections and HTTPS. Administrator endpoints can list accounts and change roles; developer assignment is available through the issue form. The dashboard also provides aggregate issue counts.
 
 ## Security controls and limitations
 
