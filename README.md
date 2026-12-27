@@ -1,7 +1,7 @@
-# DevInsight AI Lite — Week 01
-## Python Issue-Processing Utility
+# DevInsight AI Lite
+## Issue Tracking and Analysis — Field Training Project
 
-A small command-line Python utility that reads fictional software issue records from JSON, validates them, searches and sorts issues, and displays a summary.
+DevInsight AI Lite is an evolving issue-management project. It began as a Python command-line issue processor (Week 01), gained requirements and system design (Week 02), a persistent FastAPI/SQLAlchemy backend (Week 03), and a connected responsive browser interface (Week 04).
 
 ## Features
 
@@ -18,7 +18,8 @@ A small command-line Python utility that reads fictional software issue records 
 ## Requirements
 
 - Python 3.10 or newer.
-- No third-party packages are required.
+- Install the backend and web dependencies from `requirements.txt` for Weeks 03–04.
+- The original Week 01 CLI utility continues to use the Python standard library.
 
 ## Project structure
 
@@ -63,7 +64,9 @@ source .venv/bin/activate
 
 ### 2. Install dependencies
 
-There are no external dependencies. The `requirements.txt` file is intentionally empty.
+```powershell
+python -m pip install -r requirements.txt
+```
 
 ## Run
 
@@ -73,7 +76,7 @@ From the project root:
 python src/main.py
 ```
 
-The application loads `sample-data/issues.json` automatically and displays an interactive menu.
+The Week 01 command-line utility loads `sample-data/issues.json` automatically and displays an interactive menu.
 
 ## Run tests
 
@@ -129,6 +132,57 @@ Before submitting:
 
 ### Student information
 
-- Student name(s): `[Add student name(s)]`
-- GitHub username(s): `[Add GitHub username(s)]`
+- Student name(s): Abdulrhman Younis
+- GitHub username(s): `aboodalaide`
 - Week: `01 — Python Foundations`
+
+
+## Weekly deliverables
+
+This repository contains one evolving project. Each week has its own evidence and documentation; the final application integrates the implemented phases.
+
+| Week | Deliverable | Evidence |
+|---|---|---|
+| 01 | Python Foundations | Source utility, sample JSON data, tests and Big-O explanation |
+| 02 | Requirements and Design | [SRS](docs/week-02/SRS.md), [User Stories and Acceptance Criteria](docs/week-02/USER_STORIES.md), [System Diagrams](docs/week-02/DIAGRAMS.md), [Prioritized Backlog and Traceability](docs/week-02/BACKLOG.md) |
+| 03 | Backend and Database | [FastAPI + SQLAlchemy API](docs/week-03/API.md), relational models, CRUD endpoints and API tests |
+| 04 | Full-Stack Web Application | [Responsive browser interface](docs/week-04/WEB_APP.md), Jinja2 templates, Bootstrap layout, connected CRUD forms, search and status updates |
+| 05 | Applied Machine Learning | Pending implementation |
+| 06 | Integration | No separate task PDF was supplied in the current set; follow the project roadmap and Week 07 starting point |
+| 07 | Testing and Free Deployment | Pending implementation |
+| 08 | Final Capstone Delivery | Pending final integration and demonstration |
+
+### Week 02 planning note
+
+The Week 02 documents describe intended behavior and design. They do not claim that later-week features are already implemented. The backlog maps requirements to planned work and acceptance evidence.
+
+### Submission evidence
+
+For each weekly delivery, share the repository URL and the commit or release that identifies the work. Keep credentials, private data and virtual-environment folders out of the repository. Instructor access should be granted to `GhostReaperXX` under **Settings → Collaborators**.
+
+
+## Week 03 — Backend and Database
+
+The Week 03 backend is implemented in `src/devinsight_api/`. It provides persistent issue CRUD endpoints using FastAPI, Pydantic, SQLAlchemy and SQLite. See [Week 03 API documentation](docs/week-03/API.md) for setup, endpoint details, request examples, validation behavior and database instructions.
+
+Run the API from the repository root after installing `requirements.txt`:
+
+```powershell
+uvicorn devinsight_api.main:app --app-dir src --reload
+```
+
+Run the API tests with `python -m pytest -q`. The Week 01 command-line utility remains available through `python src/main.py`.
+
+
+## Week 04 — Full-Stack Web Application
+
+The browser interface is served by FastAPI using Jinja2 templates and Bootstrap. It supports issue listing, details, create/edit forms, title/description search, status/priority filters and status updates. Browser actions use the same REST endpoints and persistent SQLAlchemy database documented in Week 03. See [Week 04 web application notes](docs/week-04/WEB_APP.md).
+
+Start the application from the repository root:
+
+```powershell
+python -m pip install -r requirements.txt
+uvicorn devinsight_api.main:app --app-dir src --reload
+```
+
+Open `http://127.0.0.1:8000` for the web interface or `http://127.0.0.1:8000/docs` for API documentation.
