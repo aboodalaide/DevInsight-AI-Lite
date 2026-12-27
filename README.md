@@ -147,7 +147,7 @@ This repository contains one evolving project. Each week has its own evidence an
 | 02 | Requirements and Design | [SRS](docs/week-02/SRS.md), [User Stories and Acceptance Criteria](docs/week-02/USER_STORIES.md), [System Diagrams](docs/week-02/DIAGRAMS.md), [Prioritized Backlog and Traceability](docs/week-02/BACKLOG.md) |
 | 03 | Backend and Database | [FastAPI + SQLAlchemy API](docs/week-03/API.md), relational models, CRUD endpoints and API tests |
 | 04 | Full-Stack Web Application | [Responsive browser interface](docs/week-04/WEB_APP.md), Jinja2 templates, Bootstrap layout, connected CRUD forms, search and status updates |
-| 05 | Applied Machine Learning | Pending implementation |
+| 05 | Applied Machine Learning | [Dataset, TF-IDF model and evaluation](docs/week-05/ML.md), reproducible scripts, held-out metrics and error analysis |
 | 06 | Integration | No separate task PDF was supplied in the current set; follow the project roadmap and Week 07 starting point |
 | 07 | Testing and Free Deployment | Pending implementation |
 | 08 | Final Capstone Delivery | Pending final integration and demonstration |
@@ -186,3 +186,8 @@ uvicorn devinsight_api.main:app --app-dir src --reload
 ```
 
 Open `http://127.0.0.1:8000` for the web interface or `http://127.0.0.1:8000/docs` for API documentation.
+
+
+## Week 05 — Applied Machine Learning
+
+A synthetic, labeled issue dataset and reproducible TF-IDF + Logistic Regression classifier are included. Training selects regularization using validation macro-F1, evaluates against a majority-class baseline on a group-held-out test split, and writes a joblib model plus evaluation/error reports. See [Week 05 ML documentation](docs/week-05/ML.md). Run `python -m ml.prepare_dataset` then `python -m ml.train_model` to reproduce the artifacts.

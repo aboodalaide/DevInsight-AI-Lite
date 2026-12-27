@@ -11,3 +11,6 @@ __pycache__/
 *.db
 *.sqlite
 *.sqlite3
+
+# Generated ML artifacts and local reports
+models/*.joblib
