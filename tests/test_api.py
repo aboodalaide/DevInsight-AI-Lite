@@ -188,3 +188,9 @@ def test_duplicate_suggestions_are_advisory(client, reporter_headers):
     assert response.status_code == 200
     assert len(response.json()["matches"]) == 1
     assert response.json()["advisory"] is True
+
+
+def test_health_check_verifies_database_connection(client):
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "database": "connected"}
