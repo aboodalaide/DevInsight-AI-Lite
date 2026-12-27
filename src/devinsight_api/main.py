@@ -1,7 +1,10 @@
 """FastAPI CRUD endpoints for persistent DevInsight issues."""
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Response, status
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, status
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -18,11 +21,67 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="DevInsight AI Lite API",
-    description="Persistent issue-management API built for Field Training Week 03.",
-    version="0.3.0",
+    title="DevInsight AI Lite",
+    description="Issue-management web application and REST API built for Field Training.",
+    version="0.4.0",
     lifespan=lifespan,
 )
+
+_PACKAGE_DIR = Path(__file__).resolve().parent
+app.mount("/static", StaticFiles(directory=_PACKAGE_DIR / "static"), name="static")
+templates = Jinja2Templates(directory=str(_PACKAGE_DIR / "templates"))
+PRIORITIES = ["Critical", "High", "Medium", "Low"]
+STATUSES = ["Open", "In Progress", "Resolved", "Closed"]
+
+
+@app.get("/", include_in_schema=False)
+def issue_dashboard(
+    request: Request,
+    q: str = Query(default="", max_length=200),
+    status_filter: str = Query(default="", alias="status"),
+    priority: str = Query(default=""),
+    db: Session = Depends(get_db),
+):
+    statement = select(Issue).order_by(Issue.id.desc())
+    if q.strip():
+        term = f"%{q.strip()}%"
+        statement = statement.where((Issue.title.ilike(term)) | (Issue.description.ilike(term)))
+    if status_filter in STATUSES:
+        statement = statement.where(Issue.status == status_filter)
+    if priority in PRIORITIES:
+        statement = statement.where(Issue.priority == priority)
+    issues = list(db.scalars(statement).all())
+    return templates.TemplateResponse(request=request, name="issues.html", context={
+        "issues": issues, "q": q, "status": status_filter, "priority": priority,
+        "statuses": STATUSES, "priorities": PRIORITIES, "notice": None,
+    })
+
+
+@app.get("/issues/new", include_in_schema=False)
+def new_issue_page(request: Request):
+    return templates.TemplateResponse(request=request, name="issue_form.html", context={
+        "issue": None, "statuses": STATUSES, "priorities": PRIORITIES, "notice": None,
+    })
+
+
+@app.get("/issues/{issue_id}/view", include_in_schema=False)
+def issue_detail_page(issue_id: int, request: Request, db: Session = Depends(get_db)):
+    issue = db.get(Issue, issue_id)
+    if issue is None:
+        raise HTTPException(status_code=404, detail="Issue not found.")
+    return templates.TemplateResponse(request=request, name="issue_detail.html", context={
+        "issue": issue, "notice": None,
+    })
+
+
+@app.get("/issues/{issue_id}/edit", include_in_schema=False)
+def edit_issue_page(issue_id: int, request: Request, db: Session = Depends(get_db)):
+    issue = db.get(Issue, issue_id)
+    if issue is None:
+        raise HTTPException(status_code=404, detail="Issue not found.")
+    return templates.TemplateResponse(request=request, name="issue_form.html", context={
+        "issue": issue, "statuses": STATUSES, "priorities": PRIORITIES, "notice": None,
+    })
 
 
 def _commit_or_rollback(db: Session) -> None:
