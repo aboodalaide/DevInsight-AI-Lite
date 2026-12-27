@@ -1,12 +1,14 @@
 """FastAPI web application, secure issue CRUD and AI-assisted suggestions."""
 from contextlib import asynccontextmanager
+import logging
+import os
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -20,11 +22,21 @@ from .schemas import (
 )
 from .security import TOKEN_TTL_SECONDS, create_access_token, decode_access_token, hash_password, verify_password
 
+logging.basicConfig(level=getattr(logging, os.getenv("LOG_LEVEL", "INFO").upper(), logging.INFO))
+logger = logging.getLogger("devinsight")
+
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    init_db()
+    logger.info("Starting DevInsight AI Lite")
+    try:
+        init_db()
+        logger.info("Database schema is ready")
+    except Exception as exc:
+        logger.error("Application startup failed during database initialization (%s)", type(exc).__name__)
+        raise
     yield
+    logger.info("Stopping DevInsight AI Lite")
 
 
 app = FastAPI(
@@ -132,9 +144,11 @@ def _commit_or_rollback(db: Session) -> None:
         db.commit()
     except IntegrityError as exc:
         db.rollback()
+        logger.warning("Database integrity constraint rejected a write")
         raise HTTPException(status_code=400, detail="A referenced user or category does not exist, or a database constraint was violated.") from exc
     except SQLAlchemyError as exc:
         db.rollback()
+        logger.error("Unexpected database write failure (%s)", type(exc).__name__)
         raise HTTPException(status_code=500, detail="The database operation could not be completed.") from exc
 
 
@@ -169,8 +183,13 @@ def current_user_profile(user: User = Depends(get_current_user)) -> User:
 
 
 @app.get("/health", tags=["system"])
-def health_check() -> dict[str, str]:
-    return {"status": "ok"}
+def health_check(db: Session = Depends(get_db)) -> dict[str, str]:
+    try:
+        db.execute(text("SELECT 1"))
+    except SQLAlchemyError as exc:
+        logger.error("Health check failed: database is unavailable (%s)", type(exc).__name__)
+        raise HTTPException(status_code=503, detail="Database is unavailable.") from exc
+    return {"status": "ok", "database": "connected"}
 
 
 @app.post("/issues", response_model=IssueRead, status_code=status.HTTP_201_CREATED, tags=["issues"])

@@ -2,7 +2,7 @@ name: Python tests
 
 on:
   push:
-    branches: ["main", "submission/final-capstone", "week-05/applied-ml", "week-06/integration-security"]
+    branches: ["main", "submission/final-capstone", "week-05/applied-ml", "week-06/integration-security", "week-07/testing-deployment"]
   pull_request:
     branches: ["main"]
 
@@ -23,6 +23,8 @@ jobs:
         run: |
           python -m ml.prepare_dataset
           python -m ml.train_model
+      - name: Compile deployment smoke test
+        run: python -m py_compile scripts/smoke_test.py
       - name: Run tests
         run: python -m pytest -q
       - name: Upload model and evaluation reports

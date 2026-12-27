@@ -149,7 +149,7 @@ This repository contains one evolving project. Each week has its own evidence an
 | 04 | Full-Stack Web Application | [Responsive browser interface](docs/week-04/WEB_APP.md), Jinja2 templates, Bootstrap layout, connected CRUD forms, search and status updates |
 | 05 | Applied Machine Learning | [Dataset, TF-IDF model and evaluation](docs/week-05/ML.md), reproducible scripts, held-out metrics and error analysis |
 | 06 | Intelligent Systems Integration and Secure Development | [Week 06 integration notes](docs/week-06/INTEGRATION.md), model inference, TF-IDF cosine-similarity suggestions and role-based authentication |
-| 07 | Testing and Free Deployment | Pending implementation |
+| 07 | Testing and Free Deployment | [Render + Neon deployment guide](docs/week-07/DEPLOYMENT.md), PostgreSQL driver, database health check and CI tests |
 | 08 | Final Capstone Delivery | Pending final integration and demonstration |
 
 ### Week 02 planning note
@@ -196,3 +196,8 @@ A synthetic, labeled issue dataset and reproducible TF-IDF + Logistic Regression
 ## Week 06 — Intelligent Systems Integration and Secure Development
 
 Week 06 follows the project roadmap because a separate Week 06 task PDF was not present in the supplied files. It connects the saved classifier to FastAPI, adds TF-IDF cosine-similarity duplicate suggestions, and introduces password hashing, signed short-lived bearer tokens and role-based write permissions. See [Week 06 integration and security notes](docs/week-06/INTEGRATION.md).
+
+
+## Week 07 — Testing and Free Deployment
+
+The app is prepared for Render Free with Neon PostgreSQL persistence. The deployment blueprint and setup/verification instructions are in [Week 07 deployment guide](docs/week-07/DEPLOYMENT.md). A public live URL and post-redeployment persistence evidence still require connecting your Render and Neon accounts and configuring their environment variables.
