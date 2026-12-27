@@ -33,7 +33,7 @@ async def lifespan(_app: FastAPI):
         init_db()
         logger.info("Database schema is ready")
     except Exception:
-        logger.exception("Application startup failed while initializing the database")
+        logger.error("Application startup failed during database initialization (%s)", type(Exception).__name__)
         raise
     yield
     logger.info("Stopping DevInsight AI Lite")
@@ -148,7 +148,7 @@ def _commit_or_rollback(db: Session) -> None:
         raise HTTPException(status_code=400, detail="A referenced user or category does not exist, or a database constraint was violated.") from exc
     except SQLAlchemyError as exc:
         db.rollback()
-        logger.exception("Unexpected database write failure")
+        logger.error("Unexpected database write failure (%s)", type(exc).__name__)
         raise HTTPException(status_code=500, detail="The database operation could not be completed.") from exc
 
 
@@ -187,7 +187,7 @@ def health_check(db: Session = Depends(get_db)) -> dict[str, str]:
     try:
         db.execute(text("SELECT 1"))
     except SQLAlchemyError as exc:
-        logger.exception("Health check failed: database is unavailable")
+        logger.error("Health check failed: database is unavailable (%s)", type(exc).__name__)
         raise HTTPException(status_code=503, detail="Database is unavailable.") from exc
     return {"status": "ok", "database": "connected"}
 
