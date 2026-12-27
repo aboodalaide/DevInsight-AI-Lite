@@ -142,7 +142,7 @@ This repository contains one evolving project. Each week has its own evidence an
 |---|---|---|
 | 01 | Python Foundations | Source utility, sample JSON data, tests and Big-O explanation |
 | 02 | Requirements and Design | [SRS](docs/week-02/SRS.md), [User Stories and Acceptance Criteria](docs/week-02/USER_STORIES.md), [System Diagrams](docs/week-02/DIAGRAMS.md), [Prioritized Backlog and Traceability](docs/week-02/BACKLOG.md) |
-| 03 | Backend and Database | Pending implementation |
+| 03 | Backend and Database | [FastAPI + SQLAlchemy API](docs/week-03/API.md), relational models, CRUD endpoints and API tests |
 | 04 | Full-Stack Web Application | Pending implementation |
 | 05 | Applied Machine Learning | Pending implementation |
 | 06 | Integration | No separate task PDF was supplied in the current set; follow the project roadmap and Week 07 starting point |
@@ -156,3 +156,16 @@ The Week 02 documents describe intended behavior and design. They do not claim t
 ### Submission evidence
 
 For each weekly delivery, share the repository URL and the commit or release that identifies the work. Keep credentials, private data and virtual-environment folders out of the repository. Instructor access should be granted to `GhostReaperXX` under **Settings → Collaborators**.
+
+
+## Week 03 — Backend and Database
+
+The Week 03 backend is implemented in `src/devinsight_api/`. It provides persistent issue CRUD endpoints using FastAPI, Pydantic, SQLAlchemy and SQLite. See [Week 03 API documentation](docs/week-03/API.md) for setup, endpoint details, request examples, validation behavior and database instructions.
+
+Run the API from the repository root after installing `requirements.txt`:
+
+```powershell
+uvicorn devinsight_api.main:app --app-dir src --reload
+```
+
+Run the API tests with `python -m pytest -q`. The Week 01 command-line utility remains available through `python src/main.py`.
