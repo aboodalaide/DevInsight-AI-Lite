@@ -64,7 +64,24 @@ Open `http://127.0.0.1:8000/docs` for interactive Swagger documentation and `htt
 }
 ```
 
-A successful create response includes the generated `id`, submitted fields, optional relationship IDs, and server-generated timestamps. Exact IDs and timestamps depend on the local database.
+A successful create response includes the generated `id`, submitted fields, optional relationship IDs, and server-generated timestamps. This is an actual response captured from the local API test run (the ID and timestamps will differ on another database):
+
+```json
+{
+  "id": 1,
+  "title": "Login page fails",
+  "description": "The login page returns an error after submitting valid credentials.",
+  "priority": "High",
+  "status": "Open",
+  "reporter_id": null,
+  "assignee_id": null,
+  "category_id": null,
+  "created_at": "2026-12-27T18:13:13",
+  "updated_at": "2026-12-27T18:13:13"
+}
+```
+
+An invalid request such as `{"title":"x","description":"bad","priority":"Urgent","status":"Open"}` returns HTTP `422` with a structured validation detail. A request for an unknown ID returns HTTP `404` and `{"detail":"Issue not found."}`.
 
 ## Validation and error behavior
 
