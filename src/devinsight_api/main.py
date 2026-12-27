@@ -18,7 +18,7 @@ from .database import get_db, init_db
 from .models import Issue, User
 from .schemas import (
     ClassificationSuggestion, DuplicateSuggestions, IssueCreate, IssueRead,
-    IssueTextInput, IssueUpdate, TokenResponse, UserLogin, UserRead, UserRegister, UserRoleUpdate,
+    IssueStatusUpdate, IssueTextInput, IssueUpdate, TokenResponse, UserLogin, UserRead, UserRegister, UserRoleUpdate,
 )
 from .security import TOKEN_TTL_SECONDS, create_access_token, decode_access_token, hash_password, verify_password
 
@@ -305,6 +305,23 @@ def update_issue(
         raise HTTPException(status_code=404, detail="Issue not found.")
     for field, value in payload.model_dump().items():
         setattr(issue, field, value)
+    _commit_or_rollback(db)
+    db.refresh(issue)
+    return issue
+
+
+
+@app.patch("/issues/{issue_id}/status", response_model=IssueRead, tags=["issues"])
+def update_issue_status(
+    issue_id: int,
+    payload: IssueStatusUpdate,
+    db: Session = Depends(get_db),
+    _current_user: User = Depends(require_roles("Developer", "Administrator")),
+) -> Issue:
+    issue = db.get(Issue, issue_id)
+    if issue is None:
+        raise HTTPException(status_code=404, detail="Issue not found.")
+    issue.status = payload.status
     _commit_or_rollback(db)
     db.refresh(issue)
     return issue
