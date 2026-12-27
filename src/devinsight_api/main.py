@@ -32,8 +32,8 @@ async def lifespan(_app: FastAPI):
     try:
         init_db()
         logger.info("Database schema is ready")
-    except Exception:
-        logger.error("Application startup failed during database initialization (%s)", type(Exception).__name__)
+    except Exception as exc:
+        logger.error("Application startup failed during database initialization (%s)", type(exc).__name__)
         raise
     yield
     logger.info("Stopping DevInsight AI Lite")
