@@ -22,7 +22,9 @@ def test_signed_access_token_round_trip_and_tamper_detection():
     payload = decode_access_token(token)
     assert payload["sub"] == "reporter.one"
     assert payload["role"] == "Reporter"
-    tampered = token[:-1] + ("A" if token[-1] != "A" else "B")
+    header, payload, signature = token.split(".")
+    changed_signature = ("A" if signature[0] != "A" else "B") + signature[1:]
+    tampered = header + "." + payload + "." + changed_signature
     try:
         decode_access_token(tampered)
     except ValueError:
