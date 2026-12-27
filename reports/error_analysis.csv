@@ -1,0 +1,12 @@
+issue_id,text,category,group_id,predicted_category
+AUT-17-1,"Users are logged out when they open a second browser tab This happens during normal use.",Authentication,Authentication-17,Performance
+AUT-17-3,"Users are logged out when they open a second browser tab The behavior can be reproduced on the test environment.",Authentication,Authentication-17,Performance
+AUT-18-1,"API requests with a valid bearer token return unauthorized This happens during normal use.",Authentication,Authentication-18,Performance
+AUT-18-2,"API requests with a valid bearer token return unauthorized The problem started after the latest release.",Authentication,Authentication-18,Performance
+AUT-18-3,"API requests with a valid bearer token return unauthorized The behavior can be reproduced on the test environment.",Authentication,Authentication-18,Performance
+DAT-19-1,"Unique constraint prevents two users from sharing the same username This happens during normal use.",Database,Database-19,Authentication
+DAT-19-2,"Unique constraint prevents two users from sharing the same username The problem started after the latest release.",Database,Database-19,Authentication
+DAT-19-3,"Unique constraint prevents two users from sharing the same username The behavior can be reproduced on the test environment.",Database,Database-19,Authentication
+PER-19-1,"Static resources load slowly because caching is disabled This happens during normal use.",Performance,Performance-19,Database
+PER-19-2,"Static resources load slowly because caching is disabled The problem started after the latest release.",Performance,Performance-19,Database
+PER-19-3,"Static resources load slowly because caching is disabled The behavior can be reproduced on the test environment.",Performance,Performance-19,Database
