@@ -85,3 +85,7 @@ class DuplicateSuggestions(BaseModel):
     issue_id: int
     matches: list[DuplicateMatch]
     advisory: bool = True
+
+
+class UserRoleUpdate(BaseModel):
+    role: Role
