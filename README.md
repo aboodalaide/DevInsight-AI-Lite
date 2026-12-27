@@ -148,7 +148,7 @@ This repository contains one evolving project. Each week has its own evidence an
 | 03 | Backend and Database | [FastAPI + SQLAlchemy API](docs/week-03/API.md), relational models, CRUD endpoints and API tests |
 | 04 | Full-Stack Web Application | [Responsive browser interface](docs/week-04/WEB_APP.md), Jinja2 templates, Bootstrap layout, connected CRUD forms, search and status updates |
 | 05 | Applied Machine Learning | [Dataset, TF-IDF model and evaluation](docs/week-05/ML.md), reproducible scripts, held-out metrics and error analysis |
-| 06 | Integration | No separate task PDF was supplied in the current set; follow the project roadmap and Week 07 starting point |
+| 06 | Intelligent Systems Integration and Secure Development | [Week 06 integration notes](docs/week-06/INTEGRATION.md), model inference, TF-IDF cosine-similarity suggestions and role-based authentication |
 | 07 | Testing and Free Deployment | Pending implementation |
 | 08 | Final Capstone Delivery | Pending final integration and demonstration |
 
@@ -191,3 +191,8 @@ Open `http://127.0.0.1:8000` for the web interface or `http://127.0.0.1:8000/doc
 ## Week 05 — Applied Machine Learning
 
 A synthetic, labeled issue dataset and reproducible TF-IDF + Logistic Regression classifier are included. Training selects regularization using validation macro-F1, evaluates against a majority-class baseline on a group-held-out test split, and writes a joblib model plus evaluation/error reports. See [Week 05 ML documentation](docs/week-05/ML.md). Run `python -m ml.prepare_dataset` then `python -m ml.train_model` to reproduce the artifacts.
+
+
+## Week 06 — Intelligent Systems Integration and Secure Development
+
+Week 06 follows the project roadmap because a separate Week 06 task PDF was not present in the supplied files. It connects the saved classifier to FastAPI, adds TF-IDF cosine-similarity duplicate suggestions, and introduces password hashing, signed short-lived bearer tokens and role-based write permissions. See [Week 06 integration and security notes](docs/week-06/INTEGRATION.md).
