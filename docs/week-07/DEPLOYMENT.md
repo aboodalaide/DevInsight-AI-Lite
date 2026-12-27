@@ -52,7 +52,17 @@ uvicorn devinsight_api.main:app --app-dir src --host 127.0.0.1 --port 8000
 
 ## Verify the deployed workflow
 
-After Render finishes deploying, use the public HTTPS URL:
+After Render finishes deploying, use the public HTTPS URL. The repository includes a standard-library smoke test that checks the health endpoint, registers a temporary Reporter account, creates an issue and retrieves it:
+
+```powershell
+$env:BASE_URL = "https://YOUR-RENDER-SERVICE.onrender.com"
+$env:SMOKE_TEST_PASSWORD = "a-temporary-password-of-12-or-more-characters"
+python scripts/smoke_test.py
+```
+
+The script creates a test user and issue in the persistent database; keep the generated issue ID for the post-redeployment check. Do not reuse a real account password.
+
+After the smoke test, use the public HTTPS URL:
 
 1. Open \`https://YOUR-RENDER-SERVICE.onrender.com/health\`. Expected JSON: \`{"status":"ok","database":"connected"}\`.
 2. Open \`/register\`, create a Reporter account with a strong password, then sign in at \`/login\`.
