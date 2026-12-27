@@ -2,7 +2,7 @@ name: Python tests
 
 on:
   push:
-    branches: ["main", "submission/final-capstone"]
+    branches: ["main", "submission/final-capstone", "week-05/applied-ml"]
   pull_request:
     branches: ["main"]
 
