@@ -36,8 +36,9 @@ def client():
             db.close()
 
     app.dependency_overrides[get_db] = override_get_db
-    with TestClient(app) as test_client:
-        yield test_client
+    test_client = TestClient(app)
+    yield test_client
+    test_client.close()
     app.dependency_overrides.clear()
     Base.metadata.drop_all(bind=engine)
     engine.dispose()
@@ -98,3 +99,20 @@ def test_invalid_foreign_key_returns_safe_error(client):
     response = client.post("/issues", json=sample_issue(reporter_id=98765))
     assert response.status_code == 400
     assert "does not exist" in response.json()["detail"]
+
+
+def test_web_pages_and_static_assets(client):
+    assert client.get("/").status_code == 200
+    assert "Issue tracker" in client.get("/").text
+    assert client.get("/issues/new").status_code == 200
+    assert client.get("/static/app.css").status_code == 200
+
+
+def test_web_search_and_detail_edit_pages(client):
+    issue_id = client.post("/issues", json=sample_issue()).json()["id"]
+    result = client.get("/", params={"q": "Login page", "status": "Open"})
+    assert result.status_code == 200
+    assert "Login page fails" in result.text
+    assert client.get(f"/issues/{issue_id}/view").status_code == 200
+    assert client.get(f"/issues/{issue_id}/edit").status_code == 200
+    assert client.get("/issues/9876/view").status_code == 404
