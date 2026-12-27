@@ -58,6 +58,14 @@ python -m ml.train_model
 python -m pytest -q
 ```
 
+To classify a new issue after training:
+
+```powershell
+python -m ml.predict "The database connection times out while saving a record"
+```
+
+The command-line prediction loads the saved pipeline and prints one of the four categories. The saved model is advisory and should be reviewed by a person.
+
 The training command writes:
 
 - `models/issue_category_pipeline.joblib` — fitted TF-IDF + Logistic Regression pipeline.
