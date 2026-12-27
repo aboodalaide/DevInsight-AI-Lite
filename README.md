@@ -129,6 +129,30 @@ Before submitting:
 
 ### Student information
 
-- Student name(s): `[Add student name(s)]`
-- GitHub username(s): `[Add GitHub username(s)]`
+- Student name(s): Abdulrhman Younis
+- GitHub username(s): `aboodalaide`
 - Week: `01 — Python Foundations`
+
+
+## Weekly deliverables
+
+This repository contains one evolving project. Each week has its own evidence and documentation; the final application integrates the implemented phases.
+
+| Week | Deliverable | Evidence |
+|---|---|---|
+| 01 | Python Foundations | Source utility, sample JSON data, tests and Big-O explanation |
+| 02 | Requirements and Design | [SRS](docs/week-02/SRS.md), [User Stories and Acceptance Criteria](docs/week-02/USER_STORIES.md), [System Diagrams](docs/week-02/DIAGRAMS.md), [Prioritized Backlog and Traceability](docs/week-02/BACKLOG.md) |
+| 03 | Backend and Database | Pending implementation |
+| 04 | Full-Stack Web Application | Pending implementation |
+| 05 | Applied Machine Learning | Pending implementation |
+| 06 | Integration | No separate task PDF was supplied in the current set; follow the project roadmap and Week 07 starting point |
+| 07 | Testing and Free Deployment | Pending implementation |
+| 08 | Final Capstone Delivery | Pending final integration and demonstration |
+
+### Week 02 planning note
+
+The Week 02 documents describe intended behavior and design. They do not claim that later-week features are already implemented. The backlog maps requirements to planned work and acceptance evidence.
+
+### Submission evidence
+
+For each weekly delivery, share the repository URL and the commit or release that identifies the work. Keep credentials, private data and virtual-environment folders out of the repository. Instructor access should be granted to `GhostReaperXX` under **Settings → Collaborators**.
