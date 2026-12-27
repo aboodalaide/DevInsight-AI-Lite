@@ -51,7 +51,7 @@ The codebase contains the Week 01–07 implementation and Week 08 audit/demo mat
 
 ## Test evidence
 
-The current source contains 32 pytest test functions across API, ML, Week 01 processor and security tests. The latest Week 07 GitHub Actions run completed successfully, including dataset/model rebuild, smoke-script compilation, pytest and artifact upload. Week 08 changes must be re-run in CI before the final release is tagged.
+The current source contains 32 pytest test functions across API, ML, Week 01 processor and security tests. Week 08 GitHub Actions run #37 completed successfully on commit `6b82bea36742c187809dfb9e70781fc57264508c`: dataset/model rebuild, deployment-script compilation, all pytest tests and artifact upload passed. The final release tag is still deferred until live deployment and post-redeployment persistence evidence are available.
 
 ## Known limitations and remaining release blockers
 
