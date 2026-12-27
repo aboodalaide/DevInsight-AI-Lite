@@ -1,110 +1,71 @@
-# Week 03 — Backend and Database
-
-This delivery adds a FastAPI issue-management API and SQLAlchemy persistence while keeping the Week 01 CLI utility intact.
+# DevInsight AI Lite — API and Database Reference
 
 ## Stack and data model
+FastAPI serves the REST API and web pages. Pydantic validates requests. SQLAlchemy 2.x maps \`User\`, \`Category\`, and \`Issue\`. SQLite is the local default; PostgreSQL/Neon is supported through psycopg 3 using \`DATABASE_URL\`.
 
-- FastAPI provides HTTP endpoints and interactive OpenAPI documentation.
-- Pydantic validates request bodies and query parameters.
-- SQLAlchemy 2.x maps `User`, `Category`, and `Issue` to relational tables.
-- SQLite is the default local database (`./devinsight.db`). Set `DATABASE_URL` to use another SQLAlchemy-supported relational database.
-- SQLite foreign-key enforcement is enabled on each connection.
-
-The schema follows the Week 02 ERD: users can report and be assigned issues; categories can be associated with multiple issues. User/category IDs on an issue are optional, but supplied IDs must exist.
-
-## Setup and run
-
+## Setup
 From the repository root:
 
-Windows PowerShell:
-
-```powershell
+\`\`\`powershell
 py -m venv .venv
 .venv\\Scripts\\Activate.ps1
 python -m pip install -r requirements.txt
+python -m ml.prepare_dataset
+python -m ml.train_model
+$env:JWT_SECRET_KEY = "your-long-random-secret"
 uvicorn devinsight_api.main:app --app-dir src --reload
-```
+\`\`\`
 
-Linux/macOS:
+Create an administrator interactively with \`python scripts/create_admin.py\`. Open \`/docs\` for Swagger and \`/redoc\` for ReDoc.
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-uvicorn devinsight_api.main:app --app-dir src --reload
-```
-
-Tables are created automatically when the API starts. The SQLite file is stored at the project root by default. To select another database, set `DATABASE_URL` before starting the application, for example:
-
-```powershell
-$env:DATABASE_URL = "sqlite:///./devinsight-local.db"
-```
+## Authentication
+- \`POST /auth/register\`: create Reporter account.
+- \`POST /auth/login\`: receive a one-hour bearer token.
+- \`GET /auth/me\`: retrieve current profile.
+- Protected requests use \`Authorization: Bearer <token>\`.
 
 ## Endpoints
 
-| Method | Path | Purpose | Success |
+| Method | Path | Access | Purpose |
 |---|---|---|---|
-| GET | `/health` | Health check | 200 |
-| POST | `/issues` | Create an issue | 201 |
-| GET | `/issues` | List issues; supports `status`, `priority`, `skip`, `limit` | 200 |
-| GET | `/issues/{issue_id}` | Retrieve one issue | 200 |
-| PUT | `/issues/{issue_id}` | Replace editable issue fields | 200 |
-| DELETE | `/issues/{issue_id}` | Delete an issue | 204 |
+| GET | \`/health\` | Public | Database-aware health check |
+| GET | \`/stats\` | Public | Issue totals by status and priority |
+| POST | \`/issues\` | Authenticated | Create issue; reporter ID set server-side |
+| GET | \`/issues\` | Public | List/filter issues |
+| GET | \`/issues/{issue_id}\` | Public | Retrieve issue |
+| PUT | \`/issues/{issue_id}\` | Developer/Admin | Update details and assignment |
+| PATCH | \`/issues/{issue_id}/status\` | Developer/Admin | Update status only |
+| DELETE | \`/issues/{issue_id}\` | Administrator | Delete issue |
+| GET | \`/users/assignable\` | Developer/Admin | List Developer accounts |
+| GET | \`/admin/users\` | Administrator | List user accounts |
+| PATCH | \`/admin/users/{user_id}/role\` | Administrator | Update account role |
+| POST | \`/ml/classify\` | Authenticated | Suggest category from text |
+| POST | \`/issues/{issue_id}/classification\` | Authenticated | Suggest category for an issue |
+| GET | \`/issues/{issue_id}/duplicates\` | Authenticated | Find similar issues |
 
-Open `http://127.0.0.1:8000/docs` for interactive Swagger documentation and `http://127.0.0.1:8000/redoc` for ReDoc.
+## Create an issue
+Example request:
 
-## Example request
-
-```json
+\`\`\`json
 {
   "title": "Login page fails",
   "description": "The login page returns an error after submitting valid credentials.",
   "priority": "High",
   "status": "Open"
 }
-```
+\`\`\`
 
-A successful create response includes the generated `id`, submitted fields, optional relationship IDs, and server-generated timestamps. This is an actual response captured from the local API test run (the ID and timestamps will differ on another database):
-
-```json
-{
-  "id": 1,
-  "title": "Login page fails",
-  "description": "The login page returns an error after submitting valid credentials.",
-  "priority": "High",
-  "status": "Open",
-  "reporter_id": null,
-  "assignee_id": null,
-  "category_id": null,
-  "created_at": "2026-12-27T18:13:13",
-  "updated_at": "2026-12-27T18:13:13"
-}
-```
-
-An invalid request such as `{"title":"x","description":"bad","priority":"Urgent","status":"Open"}` returns HTTP `422` with a structured validation detail. A request for an unknown ID returns HTTP `404` and `{"detail":"Issue not found."}`.
+The server records the authenticated user as \`reporter_id\`; a client cannot choose another reporter. Developers and Administrators can assign a Developer through \`assignee_id\`.
 
 ## Validation and error behavior
+- Title: 3–200 characters; description: 1–10,000 characters.
+- Priority: \`Low\`, \`Medium\`, \`High\`, \`Critical\`.
+- Status: \`Open\`, \`In Progress\`, \`Resolved\`, \`Closed\`.
+- Invalid request: 422; missing issue/user: 404; unauthenticated: 401; disallowed role: 403; invalid foreign key: 400.
+- Database writes roll back on failure. Responses do not expose SQL details.
 
-- Titles must contain 3–200 characters; descriptions must contain 1–10,000 characters.
-- Priority must be `Low`, `Medium`, `High`, or `Critical`.
-- Status must be `Open`, `In Progress`, `Resolved`, or `Closed`.
-- Invalid request data returns FastAPI/Pydantic `422` responses.
-- Missing issue IDs return `404` with `Issue not found.`.
-- Invalid foreign-key references return `400`; unexpected database failures return a generic `500` message without exposing SQL details.
-- Database transactions are rolled back after failed commits.
+## Persistence verification
+Create an issue, restart the app with the same \`DATABASE_URL\`, and retrieve the same ID. For deployed Neon persistence, follow the Week 07 guide and repeat the retrieval after a Render redeploy.
 
-## Verify persistence manually
-
-1. Start the API and create an issue using `/docs`.
-2. Stop the API process.
-3. Start it again using the same `DATABASE_URL`.
-4. Retrieve the created ID using `GET /issues/{issue_id}`. The record should still exist.
-5. Try an invalid priority, an unknown issue ID, and a non-existent `reporter_id` to verify validation and error responses.
-
-## Run automated tests
-
-```bash
-python -m pytest -q
-```
-
-Tests use an isolated in-memory SQLite database so they do not modify the local development database.
+## Tests
+Run \`python -m pytest -q\`. Tests use isolated in-memory SQLite databases.
