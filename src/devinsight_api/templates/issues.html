@@ -3,6 +3,12 @@
 {% block heading %}Issue tracker{% endblock %}
 {% block subtitle %}{{ issues|length }} issue(s) shown · Changes are saved to the database.{% endblock %}
 {% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body"><div class="stat-label">Total issues</div><div class="stat-value">{{ stats.total }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body"><div class="stat-label">Open</div><div class="stat-value">{{ stats.by_status["Open"] }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body"><div class="stat-label">In progress</div><div class="stat-value">{{ stats.by_status["In Progress"] }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body"><div class="stat-label">Resolved</div><div class="stat-value">{{ stats.by_status["Resolved"] }}</div></div></div></div>
+</div>
 <section class="card filter-card mb-4"><div class="card-body"><form method="get" action="/" class="row g-3 align-items-end">
   <div class="col-12 col-lg-5"><label class="form-label" for="q">Search issues</label><input class="form-control" id="q" name="q" value="{{ q }}" placeholder="Search title or description"></div>
   <div class="col-6 col-lg-2"><label class="form-label" for="status">Status</label><select class="form-select" id="status" name="status"><option value="">All statuses</option>{% for item in statuses %}<option value="{{ item }}" {% if status == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
