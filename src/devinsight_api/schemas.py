@@ -89,3 +89,7 @@ class DuplicateSuggestions(BaseModel):
 
 class UserRoleUpdate(BaseModel):
     role: Role
+
+
+class IssueStatusUpdate(BaseModel):
+    status: Status
