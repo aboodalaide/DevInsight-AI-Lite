@@ -18,7 +18,9 @@ def test_dataset_is_balanced_and_group_split_isolated():
     assert not (splits["train"] & splits["validation"])
     assert not (splits["train"] & splits["test"])
     assert not (splits["validation"] & splits["test"])
-    assert data.groupby(["split", "category"]).size().nunique() == 1
+    for split_name in ("train", "validation", "test"):
+        counts = data[data.split == split_name].groupby("category").size()
+        assert counts.nunique() == 1
 
 
 def test_pipeline_predicts_known_issue_category():
