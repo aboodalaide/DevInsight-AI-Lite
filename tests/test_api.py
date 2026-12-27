@@ -194,3 +194,50 @@ def test_health_check_verifies_database_connection(client):
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "database": "connected"}
+
+
+
+def test_issue_statistics_endpoint(client, reporter_headers):
+    client.post("/issues", json=sample_issue(), headers=reporter_headers)
+    client.post("/issues", json=sample_issue(title="Resolved report", status="Resolved", priority="Low"), headers=reporter_headers)
+    stats = client.get("/stats").json()
+    assert stats["total"] == 2
+    assert stats["by_status"]["Open"] == 1
+    assert stats["by_status"]["Resolved"] == 1
+    assert stats["by_priority"]["High"] == 1
+
+
+def test_developer_assignment_and_status_patch_preserve_assignee(client, reporter_headers, developer_headers):
+    issue_id = client.post("/issues", json=sample_issue(), headers=reporter_headers).json()["id"]
+    developer_id = client.get("/auth/me", headers=developer_headers).json()["id"]
+    update = client.put(
+        f"/issues/{issue_id}",
+        json=sample_issue(assignee_id=developer_id),
+        headers=developer_headers,
+    )
+    assert update.status_code == 200
+    assert update.json()["assignee_id"] == developer_id
+    status_update = client.patch(
+        f"/issues/{issue_id}/status",
+        json={"status": "In Progress"},
+        headers=developer_headers,
+    )
+    assert status_update.status_code == 200
+    assert status_update.json()["assignee_id"] == developer_id
+    assignable = client.get("/users/assignable", headers=developer_headers)
+    assert assignable.status_code == 200
+    assert any(user["id"] == developer_id for user in assignable.json())
+
+
+def test_administrator_can_list_and_change_user_roles(client, reporter_headers, admin_headers):
+    reporter_id = client.get("/auth/me", headers=reporter_headers).json()["id"]
+    assert client.get("/admin/users", headers=reporter_headers).status_code == 403
+    users = client.get("/admin/users", headers=admin_headers)
+    assert users.status_code == 200
+    changed = client.patch(
+        f"/admin/users/{reporter_id}/role",
+        json={"role": "Developer"},
+        headers=admin_headers,
+    )
+    assert changed.status_code == 200
+    assert changed.json()["role"] == "Developer"
