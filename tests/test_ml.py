@@ -34,3 +34,24 @@ def test_pipeline_predicts_known_issue_category():
     ])
     assert predictions[0] == "Database"
     assert predictions[1] == "User Interface"
+
+
+
+def test_saved_model_inference_returns_valid_confidence():
+    from ml.inference import predict_issue_category
+
+    result = predict_issue_category("The database connection times out while saving a record")
+    assert result["category"] in {"Authentication", "Database", "Performance", "User Interface"}
+    assert 0.0 <= result["confidence"] <= 1.0
+
+
+def test_cosine_similarity_returns_advisory_match():
+    from types import SimpleNamespace
+    from ml.similarity import find_similar_issues
+
+    target = SimpleNamespace(id=1, title="Login page fails", description="Login page rejects valid credentials", status="Open")
+    duplicate = SimpleNamespace(id=2, title="Login page fails", description="Login page rejects valid credentials", status="Open")
+    matches = find_similar_issues(target, [duplicate], threshold=0.5)
+    assert len(matches) == 1
+    assert matches[0]["issue_id"] == 2
+    assert matches[0]["similarity"] > 0.99
