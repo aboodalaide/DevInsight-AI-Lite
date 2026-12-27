@@ -100,7 +100,7 @@ If submitted information is invalid, the system displays an understandable error
 | FR-05 | The system shall display a list of existing issues. | High |
 | FR-06 | The system shall allow users to search and filter issues. | Medium |
 | FR-07 | The system shall allow authorized users to update issue status. | High |
-| FR-08 | The system shall allow administrators to assign issues to developers. | High |
+| FR-08 | The system shall allow authorized Developers and Administrators to assign issues to Developers. | High |
 | FR-09 | The system shall store issue records persistently in a database. | High |
 | FR-10 | The system shall allow administrators to manage user accounts. | Medium |
 | FR-11 | The system shall classify issue categories using a machine learning model. | Medium |
