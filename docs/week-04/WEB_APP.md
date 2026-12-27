@@ -14,25 +14,25 @@ The Week 04 browser application is integrated into the existing Week 03 FastAPI 
 
 ## Main files
 
-- \`src/devinsight_api/main.py\`: HTML page routes and the REST API.
-- \`src/devinsight_api/templates/base.html\`: shared page layout.
-- \`src/devinsight_api/templates/issues.html\`: dashboard and search/filter controls.
-- \`src/devinsight_api/templates/issue_form.html\`: create/edit form.
-- \`src/devinsight_api/templates/issue_detail.html\`: issue detail view.
-- \`src/devinsight_api/static/app.css\`: responsive styling.
-- \`src/devinsight_api/static/app.js\`: fetch requests and form/status feedback.
-- \`tests/test_api.py\`: API and browser page tests.
+- `src/devinsight_api/main.py`: HTML page routes and the REST API.
+- `src/devinsight_api/templates/base.html`: shared page layout.
+- `src/devinsight_api/templates/issues.html`: dashboard and search/filter controls.
+- `src/devinsight_api/templates/issue_form.html`: create/edit form.
+- `src/devinsight_api/templates/issue_detail.html`: issue detail view.
+- `src/devinsight_api/static/app.css`: responsive styling.
+- `src/devinsight_api/static/app.js`: fetch requests and form/status feedback.
+- `tests/test_api.py`: API and browser page tests.
 
 ## Run locally
 
 From the repository root:
 
-\`\`\`powershell
+```powershell
 python -m pip install -r requirements.txt
 uvicorn devinsight_api.main:app --app-dir src --reload
-\`\`\`
+```
 
-Open \`http://127.0.0.1:8000\`. The API documentation remains available at \`http://127.0.0.1:8000/docs\`.
+Open `http://127.0.0.1:8000`. The API documentation remains available at `http://127.0.0.1:8000/docs`.
 
 The first application startup creates the SQLite tables. Records are stored in the same database used by the REST API. Restart the application and reload the dashboard to verify persistence.
 
@@ -52,8 +52,8 @@ The first application startup creates the SQLite tables. Records are stored in t
 
 Run:
 
-\`\`\`bash
+```bash
 python -m pytest -q
-\`\`\`
+```
 
 The API tests use a separate in-memory SQLite database. They also request the dashboard, create form, details/edit pages and static CSS route. Capture screenshots from the running browser for the final submission evidence; no screenshot is claimed by this source file.
