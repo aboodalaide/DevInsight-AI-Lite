@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Sign in · DevInsight AI Lite{% endblock %}
+{% block heading %}Sign in{% endblock %}
+{% block subtitle %}Use your account to create issues and access AI assistance.{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-12 col-md-7 col-lg-5"><section class="card form-card"><div class="card-body p-4"><form id="login-form">
+<div class="mb-3"><label class="form-label" for="username">Username</label><input class="form-control" id="username" name="username" required autocomplete="username" minlength="3"></div>
+<div class="mb-3"><label class="form-label" for="password">Password</label><input class="form-control" id="password" name="password" type="password" required autocomplete="current-password"></div>
+<div id="login-error" class="alert alert-danger d-none" role="alert"></div>
+<button class="btn btn-primary w-100" type="submit">Sign in</button>
+</form><p class="small text-secondary mt-3 mb-0">No account? <a href="/register">Create a Reporter account</a>.</p></div></section></div></div>
+{% endblock %}
