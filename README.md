@@ -1,7 +1,7 @@
-# DevInsight AI Lite — Week 01
-## Python Issue-Processing Utility
+# DevInsight AI Lite
+## Issue Tracking and Analysis — Field Training Project
 
-A small command-line Python utility that reads fictional software issue records from JSON, validates them, searches and sorts issues, and displays a summary.
+DevInsight AI Lite is an evolving issue-management project. It began as a Python command-line issue processor (Week 01), gained requirements and system design (Week 02), a persistent FastAPI/SQLAlchemy backend (Week 03), and a connected responsive browser interface (Week 04).
 
 ## Features
 
@@ -18,7 +18,8 @@ A small command-line Python utility that reads fictional software issue records 
 ## Requirements
 
 - Python 3.10 or newer.
-- No third-party packages are required.
+- Install the backend and web dependencies from `requirements.txt` for Weeks 03–04.
+- The original Week 01 CLI utility continues to use the Python standard library.
 
 ## Project structure
 
@@ -63,7 +64,9 @@ source .venv/bin/activate
 
 ### 2. Install dependencies
 
-There are no external dependencies. The `requirements.txt` file is intentionally empty.
+```powershell
+python -m pip install -r requirements.txt
+```
 
 ## Run
 
@@ -73,7 +76,7 @@ From the project root:
 python src/main.py
 ```
 
-The application loads `sample-data/issues.json` automatically and displays an interactive menu.
+The Week 01 command-line utility loads `sample-data/issues.json` automatically and displays an interactive menu.
 
 ## Run tests
 
