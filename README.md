@@ -143,7 +143,7 @@ This repository contains one evolving project. Each week has its own evidence an
 | 01 | Python Foundations | Source utility, sample JSON data, tests and Big-O explanation |
 | 02 | Requirements and Design | [SRS](docs/week-02/SRS.md), [User Stories and Acceptance Criteria](docs/week-02/USER_STORIES.md), [System Diagrams](docs/week-02/DIAGRAMS.md), [Prioritized Backlog and Traceability](docs/week-02/BACKLOG.md) |
 | 03 | Backend and Database | [FastAPI + SQLAlchemy API](docs/week-03/API.md), relational models, CRUD endpoints and API tests |
-| 04 | Full-Stack Web Application | Pending implementation |
+| 04 | Full-Stack Web Application | [Responsive browser interface](docs/week-04/WEB_APP.md), Jinja2 templates, Bootstrap layout, connected CRUD forms, search and status updates |
 | 05 | Applied Machine Learning | Pending implementation |
 | 06 | Integration | No separate task PDF was supplied in the current set; follow the project roadmap and Week 07 starting point |
 | 07 | Testing and Free Deployment | Pending implementation |
@@ -169,3 +169,17 @@ uvicorn devinsight_api.main:app --app-dir src --reload
 ```
 
 Run the API tests with `python -m pytest -q`. The Week 01 command-line utility remains available through `python src/main.py`.
+
+
+## Week 04 — Full-Stack Web Application
+
+The browser interface is served by FastAPI using Jinja2 templates and Bootstrap. It supports issue listing, details, create/edit forms, title/description search, status/priority filters and status updates. Browser actions use the same REST endpoints and persistent SQLAlchemy database documented in Week 03. See [Week 04 web application notes](docs/week-04/WEB_APP.md).
+
+Start the application from the repository root:
+
+```powershell
+python -m pip install -r requirements.txt
+uvicorn devinsight_api.main:app --app-dir src --reload
+```
+
+Open `http://127.0.0.1:8000` for the web interface or `http://127.0.0.1:8000/docs` for API documentation.
