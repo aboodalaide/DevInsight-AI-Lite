@@ -1,4 +1,51 @@
 "use strict";
+function authHeaders(extra) {
+  const headers = Object.assign({}, extra || {});
+  const token = window.sessionStorage.getItem("devinsight_access_token");
+  if (token) headers.Authorization = "Bearer " + token;
+  return headers;
+}
+
+const loginForm = document.getElementById("login-form");
+if (loginForm) {
+  loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const error = document.getElementById("login-error");
+    error.classList.add("d-none");
+    try {
+      const response = await fetch("/auth/login", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({username: document.getElementById("username").value.trim(), password: document.getElementById("password").value})
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "Sign in failed.");
+      window.sessionStorage.setItem("devinsight_access_token", data.access_token);
+      window.location.href = "/";
+    } catch (err) {
+      error.textContent = err.message || "Unable to sign in."; error.classList.remove("d-none");
+    }
+  });
+}
+
+const registerForm = document.getElementById("register-form");
+if (registerForm) {
+  registerForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const error = document.getElementById("register-error");
+    error.classList.add("d-none");
+    try {
+      const response = await fetch("/auth/register", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({username: document.getElementById("username").value.trim(), password: document.getElementById("password").value})
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "Registration failed.");
+      window.location.href = "/login";
+    } catch (err) {
+      error.textContent = err.message || "Unable to register."; error.classList.remove("d-none");
+    }
+  });
+}
 function showMessage(element, message, kind) {
   element.textContent = message;
   element.className = kind === "error" ? "alert alert-danger mt-3" : "alert alert-success mt-3";
@@ -24,7 +71,7 @@ if (issueForm) {
     try {
       const response = await fetch(endpoint, {
         method: editing ? "PUT" : "POST",
-        headers: {"Content-Type": "application/json", "Accept": "application/json"},
+        headers: authHeaders({"Content-Type": "application/json", "Accept": "application/json"}),
         body: JSON.stringify(payload)
       });
       const data = response.status === 204 ? null : await response.json();
@@ -57,7 +104,7 @@ document.querySelectorAll(".js-status-save").forEach((button) => {
     message.textContent = "";
     try {
       const response = await fetch("/issues/" + id, {
-        method: "PUT", headers: {"Content-Type": "application/json", "Accept": "application/json"},
+        method: "PUT", headers: authHeaders({"Content-Type": "application/json", "Accept": "application/json"}),
         body: JSON.stringify({title, description, priority, status: select.value})
       });
       const data = await response.json();
@@ -70,6 +117,57 @@ document.querySelectorAll(".js-status-save").forEach((button) => {
     } finally {
       button.disabled = false;
       button.textContent = previousText;
+    }
+  });
+});
+
+
+document.querySelectorAll(".js-classify").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const id = button.dataset.issueId;
+    const output = document.getElementById("classification-result");
+    output.textContent = "Classifying…";
+    try {
+      const response = await fetch("/issues/" + id + "/classification", {
+        method: "POST", headers: authHeaders({"Accept": "application/json"})
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "Classification failed.");
+      output.textContent = "Suggested category: " + data.category + " (" + Math.round(data.confidence * 100) + "% confidence). Review before applying.";
+    } catch (err) {
+      output.textContent = err.message || "Unable to classify this issue.";
+    }
+  });
+});
+
+document.querySelectorAll(".js-duplicates").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const id = button.dataset.issueId;
+    const output = document.getElementById("duplicate-results");
+    output.textContent = "Searching for similar issues…";
+    try {
+      const response = await fetch("/issues/" + id + "/duplicates", {
+        headers: authHeaders({"Accept": "application/json"})
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "Similarity search failed.");
+      if (!data.matches.length) {
+        output.textContent = "No similar issues found above the similarity threshold.";
+        return;
+      }
+      output.innerHTML = "";
+      data.matches.forEach((match) => {
+        const item = document.createElement("p");
+        item.className = "mb-1";
+        item.textContent = "#" + match.issue_id + " — " + match.title + " (" + Math.round(match.similarity * 100) + "% similar)";
+        output.appendChild(item);
+      });
+      const note = document.createElement("p");
+      note.className = "small text-secondary mb-0";
+      note.textContent = "Suggestions only; no records were merged or changed.";
+      output.appendChild(note);
+    } catch (err) {
+      output.textContent = err.message || "Unable to find similar issues.";
     }
   });
 });
