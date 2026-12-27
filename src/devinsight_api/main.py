@@ -8,7 +8,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, s
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -18,7 +18,7 @@ from .database import get_db, init_db
 from .models import Issue, User
 from .schemas import (
     ClassificationSuggestion, DuplicateSuggestions, IssueCreate, IssueRead,
-    IssueTextInput, IssueUpdate, TokenResponse, UserLogin, UserRead, UserRegister,
+    IssueStatusUpdate, IssueTextInput, IssueUpdate, TokenResponse, UserLogin, UserRead, UserRegister, UserRoleUpdate,
 )
 from .security import TOKEN_TTL_SECONDS, create_access_token, decode_access_token, hash_password, verify_password
 
@@ -96,9 +96,10 @@ def issue_dashboard(
     if priority in PRIORITIES:
         statement = statement.where(Issue.priority == priority)
     issues = list(db.scalars(statement).all())
+    stats = _issue_stats(db)
     return templates.TemplateResponse(request=request, name="issues.html", context={
         "issues": issues, "q": q, "status": status_filter, "priority": priority,
-        "statuses": STATUSES, "priorities": PRIORITIES, "notice": None,
+        "statuses": STATUSES, "priorities": PRIORITIES, "stats": stats, "notice": None,
     })
 
 
@@ -182,6 +183,18 @@ def current_user_profile(user: User = Depends(get_current_user)) -> User:
     return user
 
 
+
+def _issue_stats(db: Session) -> dict:
+    by_priority = {name: 0 for name in PRIORITIES}
+    by_status = {name: 0 for name in STATUSES}
+    for name, count in db.execute(select(Issue.priority, func.count()).group_by(Issue.priority)).all():
+        by_priority[name] = count
+    for name, count in db.execute(select(Issue.status, func.count()).group_by(Issue.status)).all():
+        by_status[name] = count
+    total = db.scalar(select(func.count(Issue.id))) or 0
+    return {"total": total, "by_priority": by_priority, "by_status": by_status}
+
+
 @app.get("/health", tags=["system"])
 def health_check(db: Session = Depends(get_db)) -> dict[str, str]:
     try:
@@ -190,6 +203,50 @@ def health_check(db: Session = Depends(get_db)) -> dict[str, str]:
         logger.error("Health check failed: database is unavailable (%s)", type(exc).__name__)
         raise HTTPException(status_code=503, detail="Database is unavailable.") from exc
     return {"status": "ok", "database": "connected"}
+
+
+
+@app.get("/stats", tags=["issues"])
+def issue_statistics(db: Session = Depends(get_db)) -> dict:
+    return _issue_stats(db)
+
+
+@app.get("/users/assignable", response_model=list[UserRead], tags=["users"])
+def list_assignable_developers(
+    db: Session = Depends(get_db),
+    _current_user: User = Depends(require_roles("Developer", "Administrator")),
+) -> list[User]:
+    return list(db.scalars(select(User).where(User.role == "Developer").order_by(User.username)).all())
+
+
+@app.get("/admin/users", response_model=list[UserRead], tags=["administration"])
+def list_users(
+    db: Session = Depends(get_db),
+    _current_user: User = Depends(require_roles("Administrator")),
+) -> list[User]:
+    return list(db.scalars(select(User).order_by(User.username)).all())
+
+
+@app.patch("/admin/users/{user_id}/role", response_model=UserRead, tags=["administration"])
+def update_user_role(
+    user_id: int,
+    payload: UserRoleUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("Administrator")),
+) -> User:
+    target = db.get(User, user_id)
+    if target is None:
+        raise HTTPException(status_code=404, detail="User not found.")
+    if target.id == current_user.id and payload.role != "Administrator":
+        raise HTTPException(status_code=400, detail="An administrator cannot remove their own administrator role.")
+    if target.role == "Administrator" and payload.role != "Administrator":
+        admin_count = db.scalar(select(func.count(User.id)).where(User.role == "Administrator")) or 0
+        if admin_count <= 1:
+            raise HTTPException(status_code=409, detail="The last administrator role cannot be removed.")
+    target.role = payload.role
+    _commit_or_rollback(db)
+    db.refresh(target)
+    return target
 
 
 @app.post("/issues", response_model=IssueRead, status_code=status.HTTP_201_CREATED, tags=["issues"])
@@ -248,6 +305,23 @@ def update_issue(
         raise HTTPException(status_code=404, detail="Issue not found.")
     for field, value in payload.model_dump().items():
         setattr(issue, field, value)
+    _commit_or_rollback(db)
+    db.refresh(issue)
+    return issue
+
+
+
+@app.patch("/issues/{issue_id}/status", response_model=IssueRead, tags=["issues"])
+def update_issue_status(
+    issue_id: int,
+    payload: IssueStatusUpdate,
+    db: Session = Depends(get_db),
+    _current_user: User = Depends(require_roles("Developer", "Administrator")),
+) -> Issue:
+    issue = db.get(Issue, issue_id)
+    if issue is None:
+        raise HTTPException(status_code=404, detail="Issue not found.")
+    issue.status = payload.status
     _commit_or_rollback(db)
     db.refresh(issue)
     return issue

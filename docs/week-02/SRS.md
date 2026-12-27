@@ -100,11 +100,12 @@ If submitted information is invalid, the system displays an understandable error
 | FR-05 | The system shall display a list of existing issues. | High |
 | FR-06 | The system shall allow users to search and filter issues. | Medium |
 | FR-07 | The system shall allow authorized users to update issue status. | High |
-| FR-08 | The system shall allow administrators to assign issues to developers. | High |
+| FR-08 | The system shall allow authorized Developers and Administrators to assign issues to Developers. | High |
 | FR-09 | The system shall store issue records persistently in a database. | High |
 | FR-10 | The system shall allow administrators to manage user accounts. | Medium |
 | FR-11 | The system shall classify issue categories using a machine learning model. | Medium |
-| FR-12 | The system shall provide issue statistics and summaries. | Medium |\n| FR-13 | The system shall suggest potentially duplicate issues using text similarity; suggestions shall not automatically merge or delete records. | Medium |
+| FR-12 | The system shall provide issue statistics and summaries. | Medium |
+| FR-13 | The system shall suggest potentially duplicate issues using text similarity; suggestions shall not automatically merge or delete records. | Medium |
 
 ---
 
@@ -119,7 +120,8 @@ If submitted information is invalid, the system displays an understandable error
 | NFR-05 | The system shall validate input on the server side. |
 | NFR-06 | The system shall maintain issue records after application restarts. |
 | NFR-07 | The system shall provide understandable error messages. |
-| NFR-08 | The project shall include automated tests for important system operations. |\n| NFR-09 | If a machine-learning component is unavailable, core issue creation, viewing and status management shall remain available and show a clear message for unavailable suggestions. |
+| NFR-08 | The project shall include automated tests for important system operations. |
+| NFR-09 | If a machine-learning component is unavailable, core issue creation, viewing and status management shall remain available and show a clear message for unavailable suggestions. |
 
 ---
 
@@ -139,7 +141,8 @@ If submitted information is invalid, the system displays an understandable error
 - Users have access to a modern web browser.
 - The application requires an internet connection when deployed online.
 - Each user has an assigned role.
-- The machine learning model and text-similarity component will be developed and integrated in later project phases.\n- Category predictions and duplicate matches are advisory; users remain responsible for review.
+- The machine learning model and text-similarity component will be developed and integrated in later project phases.
+- Category predictions and duplicate matches are advisory; users remain responsible for review.
 - The system will initially use fictional or permitted sample issue data.
 
 ---

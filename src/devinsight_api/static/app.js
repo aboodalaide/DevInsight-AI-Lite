@@ -62,7 +62,8 @@ if (issueForm) {
       title: document.getElementById("title").value.trim(),
       description: document.getElementById("description").value.trim(),
       priority: document.getElementById("priority").value,
-      status: document.getElementById("status").value
+      status: document.getElementById("status").value,
+      assignee_id: document.getElementById("assignee_id")?.value ? Number(document.getElementById("assignee_id").value) : null
     };
     const editing = issueForm.dataset.mode === "edit";
     const endpoint = editing ? "/issues/" + issueForm.dataset.issueId : "/issues";
@@ -103,9 +104,9 @@ document.querySelectorAll(".js-status-save").forEach((button) => {
     button.textContent = "Saving…";
     message.textContent = "";
     try {
-      const response = await fetch("/issues/" + id, {
-        method: "PUT", headers: authHeaders({"Content-Type": "application/json", "Accept": "application/json"}),
-        body: JSON.stringify({title, description, priority, status: select.value})
+      const response = await fetch("/issues/" + id + "/status", {
+        method: "PATCH", headers: authHeaders({"Content-Type": "application/json", "Accept": "application/json"}),
+        body: JSON.stringify({status: select.value})
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || "Status update failed.");
@@ -171,3 +172,30 @@ document.querySelectorAll(".js-duplicates").forEach((button) => {
     }
   });
 });
+
+
+const assigneeGroup = document.getElementById("assignee-group");
+if (assigneeGroup) {
+  (async () => {
+    try {
+      const profileResponse = await fetch("/auth/me", {headers: authHeaders({"Accept": "application/json"})});
+      if (!profileResponse.ok) return;
+      const profile = await profileResponse.json();
+      if (!["Developer", "Administrator"].includes(profile.role)) return;
+      const response = await fetch("/users/assignable", {headers: authHeaders({"Accept": "application/json"})});
+      if (!response.ok) return;
+      const users = await response.json();
+      const select = document.getElementById("assignee_id");
+      users.forEach((user) => {
+        const option = document.createElement("option");
+        option.value = String(user.id);
+        option.textContent = user.username + " (#" + user.id + ")";
+        if (String(user.id) === assigneeGroup.dataset.currentAssignee) option.selected = true;
+        select.appendChild(option);
+      });
+      assigneeGroup.classList.remove("d-none");
+    } catch (_error) {
+      // Keep assignment controls hidden when the user is not authorized or offline.
+    }
+  })();
+}
